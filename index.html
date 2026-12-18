@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fleetwave · wave-by-wave rollout simulator</title>
+  <meta name="description" content="Simulate a staged driver rollout across a server fleet with health-check gates and automatic rollback.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">≋</span>
+      <div>
+        <h1>Fleetwave</h1>
+        <p class="tagline">Roll a driver update across a server fleet in waves. Each wave has a health-check gate, and too many failures halt the rollout and roll that wave back.</p>
+        <p class="inspired">Inspired by problems in large-scale cloud fleet operations. All data is made up.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel controls" aria-label="Rollout controls">
+      <h2>Plan</h2>
+
+      <label class="field">
+        <span>Wave percentages <small>(share of whole fleet, comma separated)</small></span>
+        <input id="wave-percentages" type="text" value="10, 25" inputmode="decimal">
+      </label>
+      <p id="plan-error" class="error" role="alert"></p>
+
+      <label class="check">
+        <input id="use-canary" type="checkbox" checked>
+        <span>Start with a 1-host canary wave</span>
+      </label>
+
+      <label class="field">
+        <span>Failure limit per wave <strong id="limit-value">20%</strong></span>
+        <input id="failure-limit" type="range" min="0" max="50" step="5" value="20">
+      </label>
+
+      <label class="field">
+        <span>Flaky hosts <strong id="flaky-value">3</strong></span>
+        <input id="flaky-count" type="range" min="0" max="20" value="3">
+      </label>
+      <p class="hint">Flaky hosts fail their health check. Push this to about 10 to trigger a halt.</p>
+
+      <label class="field">
+        <span>Speed</span>
+        <select id="speed">
+          <option value="1200">Slow</option>
+          <option value="600" selected>Normal</option>
+          <option value="250">Fast</option>
+        </select>
+      </label>
+
+      <div class="buttons">
+        <button id="play" class="primary" type="button">Play</button>
+        <button id="step" type="button">Step</button>
+        <button id="reset" type="button">Reset</button>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="panel overview">
+        <div class="overview-top">
+          <span id="status-pill" class="status-pill">Ready</span>
+          <span class="clock">Sim clock <strong id="clock" class="mono">T+00:00</strong></span>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+        <p id="progress-label" class="progress-label"></p>
+        <ul id="stats" class="stats"></ul>
+      </div>
+
+      <div class="panel">
+        <h2>Waves</h2>
+        <div id="waves" class="waves"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Version diff</h2>
+            <label class="check small"><input id="changed-only" type="checkbox"> <span>Touched hosts only</span></label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Host</th><th>Region</th><th>Type</th><th>Wave</th><th>Old</th><th>Current</th><th>State</th></tr>
+              </thead>
+              <tbody id="diff-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Event log</h2>
+          <ol id="log" class="log" aria-live="polite"></ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Built by Shams Sikder with Claude Code ·
+    <a href="https://github.com/ssikder2/fleet-rollout-planner">Source on GitHub</a>
+  </footer>
+
+  <!-- Plain scripts (not ES modules) so the page also works when opened straight from disk.
+       Order matters: each file only uses names defined by the files above it. -->
+  <script src="js/data.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/rollout.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
